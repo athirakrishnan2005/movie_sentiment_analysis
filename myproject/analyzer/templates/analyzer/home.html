@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Sentiment Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .sentiment-positive {
+            color: #28a745;
+            font-size: 2em;
+        }
+
+        .sentiment-negative {
+            color: #dc3545;
+            font-size: 2em;
+        }
+
+        .confidence {
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Movie Sentiment Analysis</h1>
+
+        <div class="input-group">
+            <label for="review">Enter Movie Review:</label>
+            <textarea id="review" placeholder="Example: This movie is amazing! I loved every moment of it..."></textarea>
+        </div>
+
+        <button onclick="analyzeSentiment()">Analyze Sentiment</button>
+
+        <div class="result" id="result">
+            <h3>Result:</h3>
+            <p id="sentiment"></p>
+            <p class="confidence" id="confidence"></p>
+        </div>
+    </div>
+
+    <script>
+        function analyzeSentiment() {
+            const review = document.getElementById('review').value;
+
+            if (!review.trim()) {
+                alert('Please enter a review!');
+                return;
+            }
+
+            fetch('/api/analyze/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ review: review })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById('result');
+                const sentimentEl = document.getElementById('sentiment');
+                const confidenceEl = document.getElementById('confidence');
+
+                const sentimentValue = String(data.sentiment || '').toLowerCase();
+
+                if (sentimentValue === 'positive' || sentimentValue === 'negative') {
+                    sentimentEl.innerHTML = `Sentiment: <span class="sentiment-${sentimentValue}">${sentimentValue.toUpperCase()}</span>`;
+                } else {
+                    sentimentEl.textContent = `Sentiment: UNKNOWN`;
+                }
+
+                confidenceEl.textContent = `Confidence: ${data.confidence || 'N/A'}`;
+                resultDiv.classList.add('show');
+            })
+            .catch(error => {
+                alert('Error analyzing sentiment: ' + error);
+            });
+        }
+    </script>
+</body>
+</html>add
